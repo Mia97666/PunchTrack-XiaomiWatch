@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PunchTrack — 拳击计数训练</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   CSS Custom Properties — Design Tokens (same as DESIGN.md)
+   ============================================================ */
+:root {
+  --bg-primary: #0D0D14;
+  --bg-surface: #181824;
+  --bg-elevated: #222236;
+  --border-default: #2A2A40;
+  --border-active: rgba(255,77,45,0.25);
+  --text-primary: #F0F0F5;
+  --text-secondary: #A0A0B5;
+  --text-muted: #606078;
+  --brand-primary: #FF4D2D;
+  --brand-hover: #E63E1F;
+  --brand-glow: rgba(255,77,45,0.35);
+  --accent-energy: #FF9100;
+  --accent-success: #00E676;
+  --accent-info: #448AFF;
+  --accent-warning: #FFD600;
+  --accent-danger: #FF1744;
+  --punch-low: #00E676;
+  --punch-mid: #FF9100;
+  --punch-high: #FF4D2D;
+  --punch-max: #FF1744;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.30);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.40);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.50);
+  --shadow-xl: 0 16px 48px rgba(0,0,0,0.55);
+  --shadow-glow: 0 0 30px rgba(255,77,45,0.35);
+  --font-display: 'Bebas Neue', 'Impact', system-ui, sans-serif;
+  --font-heading: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-body: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Menlo', monospace;
+  --space-xs: 4px; --space-sm: 8px; --space-md: 16px;
+  --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 20px; --radius-xl: 24px; --radius-full: 9999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-theme="light"] {
+  --bg-primary: #F5F5F7;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FAFAFA;
+  --border-default: #E0E0E8;
+  --border-active: rgba(255,77,45,0.20);
+  --text-primary: #1A1A2E;
+  --text-secondary: #6B6B7B;
+  --text-muted: #9E9EAD;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  --shadow-xl: 0 16px 48px rgba(0,0,0,0.12);
+  --shadow-glow: 0 0 30px rgba(255,77,45,0.20);
+}
+
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  height: 100%; overflow: hidden;
+}
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+  transition: background 0.4s var(--ease-out), color 0.4s var(--ease-out);
+}
+
+/* ============================================================
+   Phone Frame
+   ============================================================ */
+.phone-frame {
+  width: 100%; max-width: 420px;
+  height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column; position: relative; overflow: hidden;
+  background: var(--bg-primary);
+  transition: background 0.4s var(--ease-out);
+}
+@media (min-width: 480px) {
+  .phone-frame {
+    height: 92vh; height: 92dvh; max-height: 880px;
+    border-radius: 32px; border: 2px solid var(--border-default);
+    box-shadow: var(--shadow-xl);
+  }
+}
+
+/* ============================================================
+   Header
+   ============================================================ */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  padding-top: max(var(--space-lg), env(safe-area-inset-top));
+  flex-shrink: 0; z-index: 100;
+  background: var(--bg-primary);
+  transition: background 0.4s var(--ease-out);
+}
+.header-left { display: flex; align-items: center; gap: var(--space-sm); }
+.app-logo {
+  width: 36px; height: 36px; background: var(--brand-primary);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; box-shadow: var(--shadow-glow);
+  animation: logo-pulse 3s ease-in-out infinite;
+}
+@keyframes logo-pulse {
+  0%, 100% { box-shadow: 0 0 15px var(--brand-glow); }
+  50% { box-shadow: 0 0 30px var(--brand-glow), 0 0 60px rgba(255,77,45,0.15); }
+}
+.app-title {
+  font-family: var(--font-display); font-size: 24px; font-weight: 700;
+  letter-spacing: 1px; color: var(--text-primary);
+}
+.header-right { display: flex; align-items: center; gap: var(--space-xs); }
+.header-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: var(--radius-sm);
+  border: none; background: transparent;
+  color: var(--text-secondary); cursor: pointer;
+  transition: all 0.2s var(--ease-out); font-size: 18px; position: relative;
+}
+.header-btn:active { background: var(--bg-elevated); color: var(--text-primary); transform: scale(0.92); }
+
+/* ============================================================
+   Main Content
+   ============================================================ */
+.main-content {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 0 var(--space-lg);
+  padding-bottom: max(var(--space-2xl), env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: var(--space-lg);
+  -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+}
+
+/* ============================================================
+   Sensor Status Bar
+   ============================================================ */
+.sensor-status {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--space-sm); padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  font-size: 12px; font-weight: 600; color: var(--text-secondary);
+  letter-spacing: 0.3px;
+}
+.sensor-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-muted);
+  transition: background 0.3s;
+}
+.sensor-dot.active { background: var(--accent-success); box-shadow: 0 0 8px rgba(0,230,118,0.5); animation: sensor-blink 2s ease-in-out infinite; }
+.sensor-dot.calibrating { background: var(--accent-warning); box-shadow: 0 0 8px rgba(255,214,0,0.5); animation: sensor-blink 1s ease-in-out infinite; }
+.sensor-dot.unavailable { background: var(--accent-danger); }
+@keyframes sensor-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* ============================================================
+   Accelerometer Live Wave
+   ============================================================ */
+.accel-wave {
+  width: 100%; height: 48px; border-radius: var(--radius-sm);
+  background: var(--bg-elevated); overflow: hidden;
+  position: relative; border: 1px solid var(--border-default);
+}
+.accel-wave canvas { width: 100%; height: 100%; display: block; }
+
+/* ============================================================
+   Speed Gauge
+   ============================================================ */
+.gauge-section { display: flex; align-items: center; justify-content: center; padding: 0; }
+.gauge-wrapper { position: relative; width: 180px; height: 180px; }
+.gauge-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge-bg { fill: none; stroke: var(--bg-elevated); stroke-width: 8; }
+.gauge-fill {
+  fill: none; stroke: var(--brand-primary); stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s var(--ease-out), stroke 0.5s var(--ease-out);
+  filter: drop-shadow(0 0 8px var(--brand-glow));
+}
+.gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.gauge-speed { font-family: var(--font-mono); font-size: 48px; font-weight: 800; line-height: 1; color: var(--text-primary); transition: color 0.5s var(--ease-out); }
+.gauge-unit { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-top: 2px; letter-spacing: 0.5px; }
+.gauge-label { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; }
+.gauge-fill.zone-low { stroke: var(--punch-low); filter: drop-shadow(0 0 8px rgba(0,230,118,0.35)); }
+.gauge-fill.zone-mid { stroke: var(--punch-mid); filter: drop-shadow(0 0 8px rgba(255,145,0,0.35)); }
+.gauge-fill.zone-high { stroke: var(--punch-high); filter: drop-shadow(0 0 8px rgba(255,77,45,0.35)); }
+.gauge-fill.zone-max { stroke: var(--punch-max); filter: drop-shadow(0 0 8px rgba(255,23,68,0.45)); }
+
+/* ============================================================
+   Punch Zone Bar
+   ============================================================ */
+.zone-section { padding: 0; }
+.zone-labels { display: flex; justify-content: space-between; margin-bottom: var(--space-xs); font-size: 10px; font-weight: 600; letter-spacing: 0.5px; color: var(--text-muted); }
+.zone-bar-container { position: relative; height: 10px; background: var(--bg-elevated); border-radius: var(--radius-full); overflow: visible; }
+.zone-gradient {
+  position: absolute; inset: 0; border-radius: var(--radius-full);
+  background: linear-gradient(to right,
+    var(--punch-low) 0%, var(--punch-low) 25%,
+    var(--punch-mid) 25%, var(--punch-mid) 55%,
+    var(--punch-high) 55%, var(--punch-high) 80%,
+    var(--punch-max) 80%, var(--punch-max) 100%
+  );
+}
+.zone-marker { position: absolute; top: -3px; width: 4px; height: 16px; background: #FFFFFF; border-radius: 2px; box-shadow: 0 0 10px rgba(255,255,255,0.5); transition: left 0.3s var(--ease-out); }
+
+/* ============================================================
+   Punch Counter
+   ============================================================ */
+.counter-section { text-align: center; padding: var(--space-sm) 0; }
+.counter-label { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-xs); }
+.counter-value { font-family: var(--font-mono); font-size: 96px; font-weight: 800; line-height: 1; letter-spacing: -4px; color: var(--text-primary); transition: transform 0.1s var(--ease-out); font-variant-numeric: tabular-nums; }
+.counter-value.punch-flash { animation: punch-pop 0.15s var(--ease-spring); }
+@keyframes punch-pop { 0% { transform: scale(1); } 40% { transform: scale(1.08); color: var(--brand-primary); } 100% { transform: scale(1); } }
+.counter-sub { font-size: 13px; color: var(--text-secondary); margin-top: var(--space-xs); }
+
+/* ============================================================
+   Timer & Round
+   ============================================================ */
+.timer-section { display: flex; align-items: center; justify-content: center; gap: var(--space-lg); padding: var(--space-sm) 0; }
+.timer-display { font-family: var(--font-mono); font-size: 56px; font-weight: 700; letter-spacing: -2px; color: var(--text-primary); transition: color 0.3s var(--ease-out); font-variant-numeric: tabular-nums; }
+.timer-display.warning { color: var(--accent-warning); animation: timer-pulse-warn 1s ease-in-out infinite; }
+.timer-display.danger { color: var(--accent-danger); animation: timer-pulse-danger 0.5s ease-in-out infinite; }
+@keyframes timer-pulse-warn { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+@keyframes timer-pulse-danger { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.03); } }
+.round-info { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.round-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; }
+.round-value { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.round-separator { width: 1px; height: 40px; background: var(--border-default); border-radius: 1px; }
+
+/* ============================================================
+   Controls
+   ============================================================ */
+.controls-section { display: flex; gap: var(--space-md); padding: var(--space-sm) 0; }
+.btn-start {
+  flex: 2; display: flex; align-items: center; justify-content: center; gap: var(--space-sm);
+  height: 60px; border-radius: var(--radius-md); border: none;
+  background: var(--brand-primary); color: #FFFFFF;
+  font-size: 18px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer;
+  box-shadow: 0 4px 24px var(--brand-glow);
+  transition: all 0.2s var(--ease-out); position: relative; overflow: hidden;
+}
+.btn-start::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 50%); pointer-events: none; }
+.btn-start:active { transform: scale(0.96); background: var(--brand-hover); }
+.btn-start.paused { background: var(--accent-energy); box-shadow: 0 4px 24px rgba(255,145,0,0.35); }
+.btn-reset {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  height: 60px; border-radius: var(--radius-md); border: 1.5px solid var(--border-default);
+  background: var(--bg-surface); color: var(--text-secondary);
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s var(--ease-out);
+}
+.btn-reset:active { border-color: var(--accent-danger); color: var(--accent-danger); transform: scale(0.96); }
+
+/* ============================================================
+   Stats Grid
+   ============================================================ */
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-sm); }
+.stat-card {
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg); padding: var(--space-md);
+  display: flex; flex-direction: column; gap: var(--space-xs);
+  transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+.stat-card:active { transform: scale(0.97); }
+.stat-card.highlight { border-color: var(--brand-primary); box-shadow: var(--shadow-glow); }
+.stat-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+.stat-value { font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--text-primary); }
+.stat-delta { font-size: 11px; font-weight: 600; color: var(--accent-success); }
+
+/* ============================================================
+   Combo Flash
+   ============================================================ */
+.combo-flash {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-family: var(--font-display); font-size: 40px; font-weight: 700;
+  color: var(--brand-primary); z-index: 60; pointer-events: none;
+  animation: combo-pop 0.8s ease-out forwards;
+  text-shadow: 0 0 30px var(--brand-glow);
+}
+@keyframes combo-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
+}
+
+/* ============================================================
+   Session History
+   ============================================================ */
+.history-section { display: flex; flex-direction: column; gap: var(--space-sm); }
+.history-header { display: flex; align-items: center; justify-content: space-between; }
+.history-title { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.history-clear { font-size: 12px; font-weight: 600; color: var(--text-muted); background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: var(--radius-sm); transition: color 0.2s; }
+.history-clear:active { color: var(--accent-danger); }
+.history-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+.history-item { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: var(--space-md); display: flex; align-items: center; justify-content: space-between; transition: border-color 0.2s; }
+.history-item:active { border-color: var(--brand-primary); }
+.history-item-left { display: flex; flex-direction: column; gap: 4px; }
+.history-date { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.history-meta { font-size: 11px; color: var(--text-muted); }
+.history-item-right { text-align: right; display: flex; flex-direction: column; gap: 4px; }
+.history-total { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.history-speed { font-size: 11px; color: var(--accent-success); font-weight: 600; }
+.history-empty { text-align: center; padding: var(--space-2xl) var(--space-lg); color: var(--text-muted); font-size: 14px; }
+
+/* ============================================================
+   Settings Panel
+   ============================================================ */
+.settings-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  z-index: 200; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease-out);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.settings-overlay.open { opacity: 1; pointer-events: auto; }
+.settings-panel {
+  width: calc(100% - 48px); max-width: 380px;
+  background: var(--bg-surface); border-radius: var(--radius-xl);
+  border: 1px solid var(--border-default); padding: var(--space-xl);
+  display: flex; flex-direction: column; gap: var(--space-lg);
+  box-shadow: var(--shadow-xl);
+  transform: translateY(20px); transition: transform 0.3s var(--ease-spring);
+}
+.settings-overlay.open .settings-panel { transform: translateY(0); }
+.settings-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; }
+.setting-label { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.setting-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.toggle-switch { position: relative; width: 52px; height: 30px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--bg-elevated); border-radius: 15px; cursor: pointer; transition: background 0.3s; border: 1.5px solid var(--border-default); }
+.toggle-slider::before { content: ''; position: absolute; width: 24px; height: 24px; left: 2px; top: 1.5px; background: var(--text-secondary); border-radius: 50%; transition: transform 0.3s var(--ease-spring), background 0.3s; }
+.toggle-switch input:checked + .toggle-slider { background: var(--brand-primary); border-color: var(--brand-primary); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); background: #FFFFFF; }
+
+.settings-actions { display: flex; gap: var(--space-sm); margin-top: var(--space-sm); }
+.btn-setting { flex: 1; height: 48px; border-radius: var(--radius-md); border: none; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s var(--ease-out); }
+.btn-setting.primary { background: var(--brand-primary); color: #FFFFFF; }
+.btn-setting.primary:active { background: var(--brand-hover); transform: scale(0.96); }
+.btn-setting.secondary { background: var(--bg-elevated); color: var(--text-secondary); }
+.btn-setting.secondary:active { color: var(--text-primary); transform: scale(0.96); }
+
+/* Sensitivity Slider */
+.sensitivity-slider {
+  -webkit-appearance: none; width: 120px; height: 6px;
+  border-radius: 3px; background: var(--bg-elevated); outline: none;
+}
+.sensitivity-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--brand-primary); cursor: pointer;
+  box-shadow: 0 0 10px var(--brand-glow);
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 100px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--bg-elevated); color: var(--text-primary);
+  padding: 12px 24px; border-radius: var(--radius-full);
+  font-size: 14px; font-weight: 600; box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-default); z-index: 400;
+  opacity: 0; pointer-events: none;
+  transition: all 0.3s var(--ease-spring);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Scrollbar */
+.main-content::-webkit-scrollbar { width: 3px; }
+.main-content::-webkit-scrollbar-track { background: transparent; }
+.main-content::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 3px; }
+
+/* ============================================================
+   Sensor Permission Prompt
+   ============================================================ */
+.sensor-prompt {
+  display: none;
+  text-align: center; padding: var(--space-lg);
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg); margin-top: var(--space-sm);
+}
+.sensor-prompt.visible { display: block; }
+.sensor-prompt-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-sm); }
+.sensor-prompt-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-md); line-height: 1.6; }
+.sensor-prompt-btn {
+  display: inline-flex; align-items: center; gap: var(--space-sm);
+  height: 44px; padding: 0 24px; border-radius: var(--radius-md);
+  border: none; background: var(--brand-primary); color: #FFFFFF;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 16px var(--brand-glow);
+}
+
+@media (min-width: 768px) {
+  .counter-value { font-size: 120px; }
+  .timer-display { font-size: 64px; }
+  .gauge-wrapper { width: 200px; height: 200px; }
+  .gauge-speed { font-size: 56px; }
+  .stats-grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="phone-frame" id="phoneFrame">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="app-logo">🥊</div>
+      <span class="app-title">PunchTrack</span>
+    </div>
+    <div class="header-right">
+      <button class="header-btn" id="btnLang" onclick="toggleLanguage()" aria-label="切换语言">🌐</button>
+      <button class="header-btn" id="btnTheme" onclick="toggleTheme()" aria-label="切换主题">🌙</button>
+      <button class="header-btn" id="btnSettings" onclick="openSettings()" aria-label="设置">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Sensor Permission Prompt (iOS/Android needs user gesture) -->
+    <div class="sensor-prompt" id="sensorPrompt">
+      <div class="sensor-prompt-title" id="sensorPromptTitle">📡 启用运动传感器</div>
+      <div class="sensor-prompt-desc" id="sensorPromptDesc">PunchTrack 需要访问设备的运动传感器来检测你的出拳动作。点击下方按钮授权后，握持手机出拳即可自动计数。</div>
+      <button class="sensor-prompt-btn" onclick="requestSensorPermission()" id="sensorPromptBtn">启用传感器</button>
+    </div>
+
+    <!-- Sensor Status -->
+    <div class="sensor-status" id="sensorStatusBar">
+      <span class="sensor-dot" id="sensorDot"></span>
+      <span id="sensorStatusText">传感器: 待机</span>
+    </div>
+
+    <!-- Accelerometer Waveform -->
+    <div class="accel-wave" id="accelWave">
+      <canvas id="accelCanvas"></canvas>
+    </div>
+
+    <!-- Speed Gauge -->
+    <section class="gauge-section">
+      <div class="gauge-wrapper">
+        <svg class="gauge-svg" viewBox="0 0 160 160">
+          <circle class="gauge-bg" cx="80" cy="80" r="72"/>
+          <circle class="gauge-fill" id="gaugeFill" cx="80" cy="80" r="72"
+                  stroke-dasharray="452.39" stroke-dashoffset="452.39"/>
+        </svg>
+        <div class="gauge-center">
+          <span class="gauge-speed" id="gaugeSpeed">0</span>
+          <span class="gauge-unit" id="gaugeUnit">拳/秒</span>
+        </div>
+        <div class="gauge-label" id="gaugeLabel">当前速度</div>
+      </div>
+    </section>
+
+    <!-- Punch Zone Bar -->
+    <section class="zone-section">
+      <div class="zone-labels">
+        <span id="zoneLabel1">慢速</span>
+        <span id="zoneLabel2">中速</span>
+        <span id="zoneLabel3">快速</span>
+        <span id="zoneLabel4">极速</span>
+      </div>
+      <div class="zone-bar-container">
+        <div class="zone-gradient"></div>
+        <div class="zone-marker" id="zoneMarker" style="left: 0%;"></div>
+      </div>
+    </section>
+
+    <!-- Punch Counter -->
+    <section class="counter-section">
+      <div class="counter-label" id="counterLabel">总拳数</div>
+      <div class="counter-value" id="counterValue">0</div>
+      <div class="counter-sub" id="comboText"></div>
+    </section>
+
+    <!-- Timer & Round -->
+    <section class="timer-section">
+      <div class="timer-display" id="timerDisplay">03:00</div>
+      <div class="round-separator"></div>
+      <div class="round-info">
+        <span class="round-label" id="roundLabel">回合</span>
+        <span class="round-value" id="roundValue">1/3</span>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls-section">
+      <button class="btn-start" id="btnStart" onclick="toggleTraining()">
+        <span id="btnStartIcon">▶</span>
+        <span id="btnStartText">开始训练</span>
+      </button>
+      <button class="btn-reset" id="btnReset" onclick="resetTraining()">
+        <span id="btnResetText">重置</span>
+      </button>
+    </section>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid">
+      <div class="stat-card" id="cardPPM">
+        <span class="stat-label" id="statLabelPPM">拳/分钟</span>
+        <span class="stat-value" id="statValuePPM">0</span>
+        <span class="stat-delta" id="statDeltaPPM"></span>
+      </div>
+      <div class="stat-card" id="cardAvgSpeed">
+        <span class="stat-label" id="statLabelAvg">平均速度</span>
+        <span class="stat-value" id="statValueAvg">0.0</span>
+        <span class="stat-delta" id="statDeltaAvg"></span>
+      </div>
+      <div class="stat-card" id="cardMaxSpeed">
+        <span class="stat-label" id="statLabelMax">最高速度</span>
+        <span class="stat-value" id="statValueMax">0.0</span>
+        <span class="stat-delta" id="statDeltaMax"></span>
+      </div>
+      <div class="stat-card" id="cardCombo">
+        <span class="stat-label" id="statLabelCombo">最长连击</span>
+        <span class="stat-value" id="statValueCombo">0</span>
+        <span class="stat-delta" id="statDeltaCombo"></span>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="history-section">
+      <div class="history-header">
+        <span class="history-title" id="historyTitle">训练历史</span>
+        <button class="history-clear" id="historyClear" onclick="clearHistory()">清空</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty" id="historyEmpty">暂无训练记录</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Overlay -->
+  <div class="settings-overlay" id="settingsOverlay">
+    <div class="settings-panel">
+      <span class="settings-title" id="settingsTitle">训练设置</span>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="settingRoundDuration">每回合时长</div>
+          <div class="setting-desc" id="settingRoundDurationDesc">当前：3 分钟</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="header-btn" onclick="adjustRoundDuration(-1)" style="width:32px;height:32px;">−</button>
+          <span style="font-family:var(--font-mono);font-weight:700;min-width:32px;text-align:center;" id="roundDurationVal">3</span>
+          <button class="header-btn" onclick="adjustRoundDuration(1)" style="width:32px;height:32px;">+</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="settingRounds">回合数</div>
+          <div class="setting-desc" id="settingRoundsDesc">当前：3 回合</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="header-btn" onclick="adjustRounds(-1)" style="width:32px;height:32px;">−</button>
+          <span style="font-family:var(--font-mono);font-weight:700;min-width:32px;text-align:center;" id="roundsVal">3</span>
+          <button class="header-btn" onclick="adjustRounds(1)" style="width:32px;height:32px;">+</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="settingRest">休息时间 (秒)</div>
+          <div class="setting-desc" id="settingRestDesc">当前：60 秒</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="header-btn" onclick="adjustRest(-10)" style="width:32px;height:32px;">−</button>
+          <span style="font-family:var(--font-mono);font-weight:700;min-width:32px;text-align:center;" id="restVal">60</span>
+          <button class="header-btn" onclick="adjustRest(10)" style="width:32px;height:32px;">+</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="settingSensitivity">传感器灵敏度</div>
+          <div class="setting-desc" id="settingSensitivityDesc">当前：中</div>
+        </div>
+        <input type="range" class="sensitivity-slider" id="sensitivitySlider" min="1" max="5" value="3" oninput="updateSensitivity()">
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="settingSound">音效反馈</div>
+          <div class="setting-desc" id="settingSoundDesc">每拳发出短促音效</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggleSound" checked onchange="toggleSoundFx()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label" id="settingVibrate">震动反馈</div>
+          <div class="setting-desc" id="settingVibrateDesc">每拳触发短震动</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggleVibrate" checked onchange="toggleVibrateFx()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn-setting secondary" onclick="closeSettings()" id="btnCancel">取消</button>
+        <button class="btn-setting primary" onclick="closeSettings()" id="btnSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   i18n
+   ============================================================ */
+const i18n = {
+  zh: {
+    gaugeUnit: '拳/秒', gaugeLabel: '当前速度',
+    zone1: '慢速', zone2: '中速', zone3: '快速', zone4: '极速',
+    counterLabel: '总拳数（传感器）', comboText: '',
+    roundLabel: '回合', startTraining: '开始训练',
+    pauseTraining: '暂停训练', resumeTraining: '继续训练', reset: '重置',
+    statPPM: '拳/分钟', statAvg: '平均速度', statMax: '最高速度', statCombo: '最长连击',
+    historyTitle: '训练历史', historyClear: '清空', historyEmpty: '暂无训练记录',
+    comboGreat: '连击! x{0}', comboAmazing: '太强了! x{0}', comboGod: '拳王! x{0}',
+    settingsTitle: '训练设置', settingRoundDuration: '每回合时长',
+    settingRoundDurationDesc: '当前：{0} 分钟', settingRounds: '回合数',
+    settingRoundsDesc: '当前：{0} 回合', settingRest: '休息时间',
+    settingRestDesc: '当前：{0} 秒', settingSound: '音效反馈',
+    settingSoundDesc: '每拳发出短促音效', settingVibrate: '震动反馈',
+    settingVibrateDesc: '每拳触发短震动',
+    settingSensitivity: '传感器灵敏度',
+    settingSensitivityDesc: '当前：{0}',
+    btnCancel: '取消', btnSave: '保存',
+    speedUnit: '拳/秒', roundComplete: '回合结束',
+    trainingComplete: '训练完成！', restPeriod: '休息中',
+    themeLight: '浅色主题', themeDark: '深色主题',
+    langSwitch: 'EN / 中文', settingsBtn: '设置', sessionSaved: '训练记录已保存！',
+    sensorActive: '传感器: 工作中', sensorCalibrating: '传感器: 标定中...',
+    sensorStandby: '传感器: 待机', sensorUnavailable: '传感器: 不可用（请用空格键模拟）',
+    toastSensorReady: '📡 传感器已就绪，握紧手机开始出拳！',
+    toastSensorUnavailable: '⚠️ 传感器不可用，桌面端请用空格键模拟出拳',
+    toastCalibrating: '🟡 传感器标定中，请出 10 拳...',
+    toastCalibrated: '🟢 标定完成！阈值: {0}',
+    sensorPromptTitle: '📡 启用运动传感器',
+    sensorPromptDesc: 'PunchTrack 通过手机加速度传感器自动检测你的出拳动作。握持手机正常出拳即可自动计数，无需点击屏幕。点击下方按钮授权。',
+    sensorPromptBtn: '启用传感器',
+    sensitivityLabels: ['极低', '低', '中', '高', '极高'],
+  },
+  en: {
+    gaugeUnit: 'punches/s', gaugeLabel: 'SPEED',
+    zone1: 'Low', zone2: 'Mid', zone3: 'High', zone4: 'MAX',
+    counterLabel: 'TOTAL PUNCHES', comboText: '',
+    roundLabel: 'ROUND', startTraining: 'START',
+    pauseTraining: 'PAUSE', resumeTraining: 'RESUME', reset: 'RESET',
+    statPPM: 'punches/min', statAvg: 'AVG SPEED',
+    statMax: 'MAX SPEED', statCombo: 'BEST COMBO',
+    historyTitle: 'HISTORY', historyClear: 'CLEAR', historyEmpty: 'No sessions yet',
+    comboGreat: 'COMBO! x{0}', comboAmazing: 'AMAZING! x{0}', comboGod: 'CHAMPION! x{0}',
+    settingsTitle: 'Training Settings', settingRoundDuration: 'Round Duration',
+    settingRoundDurationDesc: 'Current: {0} min', settingRounds: 'Rounds',
+    settingRoundsDesc: 'Current: {0} rounds', settingRest: 'Rest Time',
+    settingRestDesc: 'Current: {0} sec', settingSound: 'Sound FX',
+    settingSoundDesc: 'Short beep per punch', settingVibrate: 'Vibration',
+    settingVibrateDesc: 'Short vibrate per punch',
+    settingSensitivity: 'Sensor Sensitivity',
+    settingSensitivityDesc: 'Current: {0}',
+    btnCancel: 'Cancel', btnSave: 'Save',
+    speedUnit: 'punches/s', roundComplete: 'Round Complete',
+    trainingComplete: 'Training Complete!', restPeriod: 'Rest',
+    themeLight: 'Light Theme', themeDark: 'Dark Theme',
+    langSwitch: 'EN / 中文', settingsBtn: 'Settings', sessionSaved: 'Session saved!',
+    sensorActive: 'Sensor: Active',
+    sensorCalibrating: 'Sensor: Calibrating...',
+    sensorStandby: 'Sensor: Standby',
+    sensorUnavailable: 'Sensor: Unavailable (Spacebar to simulate)',
+    toastSensorReady: '📡 Sensor ready! Hold phone and punch!',
+    toastSensorUnavailable: '⚠️ Sensor unavailable, use Spacebar to simulate',
+    toastCalibrating: '🟡 Calibrating, throw 10 punches...',
+    toastCalibrated: '🟢 Calibrated! Threshold: {0}',
+    sensorPromptTitle: '📡 Enable Motion Sensor',
+    sensorPromptDesc: 'PunchTrack uses your phone\'s accelerometer to auto-detect punches. Hold your phone and punch naturally — no screen tapping needed. Tap below to authorize.',
+    sensorPromptBtn: 'Enable Sensor',
+    sensitivityLabels: ['Very Low', 'Low', 'Medium', 'High', 'Very High'],
+  }
+};
+
+let currentLang = localStorage.getItem('punchtrack-lang') || 'zh';
+function t(key, ...args) {
+  let str = (i18n[currentLang] && i18n[currentLang][key]) || i18n.zh[key] || key;
+  args.forEach((arg, i) => { str = str.replace(`{${i}}`, arg); });
+  return str;
+}
+
+/* ============================================================
+   Theme
+   ============================================================ */
+let currentTheme = localStorage.getItem('punchtrack-theme') || 'dark';
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  document.getElementById('btnTheme').innerHTML = currentTheme === 'dark' ? '🌙' : '☀️';
+}
+function toggleTheme() {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('punchtrack-theme', currentTheme);
+  applyTheme();
+  showToast(currentTheme === 'dark' ? '🌙 深色主题' : '☀️ 浅色主题');
+}
+function toggleLanguage() {
+  currentLang = currentLang === 'zh' ? 'en' : 'zh';
+  localStorage.setItem('punchtrack-lang', currentLang);
+  updateAllText();
+  showToast(currentLang === 'zh' ? '🇨🇳 切换到中文' : '🇺🇸 Switched to English');
+}
+
+/* ============================================================
+   Sensor Engine — Core Algorithm
+   ============================================================ */
+let sensorActive = false;
+let sensorCalibrating = false;
+let sensorCalibrated = false;
+let calibrationSamples = [];
+let punchThreshold = 15; // m/s² default
+let sensorSensitivity = parseInt(localStorage.getItem('punchtrack-sensitivity') || '3'); // 1-5
+let lastPunchTime = 0;
+let accelHistory = []; // for waveform display
+const ACCEL_HISTORY_MAX = 100;
+const DEBOUNCE_MS = 150; // minimum ms between punch detections
+
+// Sensitivity → threshold mapping
+const SENSITIVITY_THRESHOLDS = { 1: 25, 2: 20, 3: 15, 4: 12, 5: 9 };
+
+function getDynamicThreshold() {
+  if (sensorCalibrated) {
+    // Use calibrated threshold
+    return punchThreshold;
+  }
+  return SENSITIVITY_THRESHOLDS[sensorSensitivity] || 15;
+}
+
+function requestSensorPermission() {
+  // Modern browsers require user gesture to enable DeviceMotion
+  if (typeof DeviceMotionEvent !== 'undefined') {
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      // iOS 13+
+      DeviceMotionEvent.requestPermission()
+        .then(state => {
+          if (state === 'granted') {
+            enableSensor();
+          } else {
+            setSensorStatus('unavailable');
+            showToast(t('toastSensorUnavailable'));
+          }
+        })
+        .catch(() => {
+          setSensorStatus('unavailable');
+          showToast(t('toastSensorUnavailable'));
+        });
+    } else {
+      // Android / older browsers — auto-granted
+      enableSensor();
+    }
+  } else {
+    setSensorStatus('unavailable');
+    showToast(t('toastSensorUnavailable'));
+  }
+}
+
+function enableSensor() {
+  window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+  sensorActive = true;
+
+  // Start calibration
+  sensorCalibrating = true;
+  sensorCalibrated = false;
+  calibrationSamples = [];
+  setSensorStatus('calibrating');
+  showToast(t('toastCalibrating'));
+
+  document.getElementById('sensorPrompt').classList.remove('visible');
+  initAccelWaveform();
+}
+
+function handleDeviceMotion(event) {
+  if (!sensorActive || !isTraining || isPaused || isResting) return;
+
+  const accel = event.accelerationIncludingGravity || event.acceleration;
+  if (!accel || accel.x === null) return;
+
+  const x = accel.x || 0;
+  const y = accel.y || 0;
+  const z = accel.z || 0;
+
+  // Calculate magnitude of acceleration
+  const magnitude = Math.sqrt(x * x + y * y + z * z);
+
+  // Add to waveform buffer
+  accelHistory.push(magnitude);
+  if (accelHistory.length > ACCEL_HISTORY_MAX) accelHistory.shift();
+
+  // Calibration phase: collect first N punches
+  if (sensorCalibrating) {
+    if (magnitude > 8) { // lower threshold for calibration
+      calibrationSamples.push(magnitude);
+      if (calibrationSamples.length >= 10) {
+        // Calculate adaptive threshold
+        const avg = calibrationSamples.reduce((a,b) => a+b, 0) / calibrationSamples.length;
+        punchThreshold = avg * 0.55; // 55% of average peak
+        sensorCalibrating = false;
+        sensorCalibrated = true;
+        setSensorStatus('active');
+        showToast(t('toastCalibrated', punchThreshold.toFixed(1)));
+      }
+    }
+    return; // Don't count during calibration
+  }
+
+  // Peak detection
+  const threshold = getDynamicThreshold();
+  if (magnitude > threshold) {
+    const now = Date.now();
+    // Debounce
+    if (now - lastPunchTime < DEBOUNCE_MS) return;
+    lastPunchTime = now;
+    registerPunch(magnitude);
+  }
+}
+
+function setSensorStatus(status) {
+  const dot = document.getElementById('sensorDot');
+  const text = document.getElementById('sensorStatusText');
+  dot.className = 'sensor-dot';
+  switch (status) {
+    case 'active':
+      dot.classList.add('active');
+      text.textContent = t('sensorActive');
+      break;
+    case 'calibrating':
+      dot.classList.add('calibrating');
+      text.textContent = t('sensorCalibrating');
+      break;
+    case 'unavailable':
+      dot.classList.add('unavailable');
+      text.textContent = t('sensorUnavailable');
+      break;
+    default:
+      text.textContent = t('sensorStandby');
+  }
+}
+
+function updateSensitivity() {
+  sensorSensitivity = parseInt(document.getElementById('sensitivitySlider').value);
+  localStorage.setItem('punchtrack-sensitivity', sensorSensitivity);
+  const labels = t('sensitivityLabels').split ? ['极低','低','中','高','极高'] : ['Very Low','Low','Medium','High','Very High'];
+  const labelStr = sensorSensitivity === 1 ? '极低' : sensorSensitivity === 2 ? '低' : sensorSensitivity === 3 ? '中' : sensorSensitivity === 4 ? '高' : '极高';
+  document.getElementById('settingSensitivityDesc').textContent = t('settingSensitivityDesc', labelStr);
+  // Re-calibrate on sensitivity change
+  if (sensorActive) {
+    sensorCalibrating = true;
+    sensorCalibrated = false;
+    calibrationSamples = [];
+    setSensorStatus('calibrating');
+  }
+}
+
+/* ============================================================
+   Accelerometer Waveform Canvas
+   ============================================================ */
+let accelCanvas, accelCtx, waveAnimFrame;
+
+function initAccelWaveform() {
+  accelCanvas = document.getElementById('accelCanvas');
+  accelCtx = accelCanvas.getContext('2d');
+
+  function resize() {
+    const container = document.getElementById('accelWave');
+    accelCanvas.width = container.clientWidth * (window.devicePixelRatio || 1);
+    accelCanvas.height = container.clientHeight * (window.devicePixelRatio || 1);
+    accelCtx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function drawWave() {
+    if (!accelCanvas || !accelCtx) return;
+    const w = accelCanvas.width / (window.devicePixelRatio || 1);
+    const h = accelCanvas.height / (window.devicePixelRatio || 1);
+
+    accelCtx.clearRect(0, 0, w, h);
+
+    // Grid lines
+    accelCtx.strokeStyle = 'rgba(42,42,64,0.5)';
+    accelCtx.lineWidth = 0.5;
+    const threshold = getDynamicThreshold();
+    const maxVal = 40; // max display range
+    for (let i = 10; i <= maxVal; i += 10) {
+      const y = h - (i / maxVal) * h;
+      accelCtx.beginPath();
+      accelCtx.moveTo(0, y);
+      accelCtx.lineTo(w, y);
+      accelCtx.stroke();
+    }
+
+    // Threshold line
+    const thresholdY = h - (threshold / maxVal) * h;
+    accelCtx.strokeStyle = 'rgba(255,77,45,0.6)';
+    accelCtx.lineWidth = 1;
+    accelCtx.setLineDash([4, 4]);
+    accelCtx.beginPath();
+    accelCtx.moveTo(0, thresholdY);
+    accelCtx.lineTo(w, thresholdY);
+    accelCtx.stroke();
+    accelCtx.setLineDash([]);
+
+    // Label
+    accelCtx.fillStyle = 'rgba(255,77,45,0.8)';
+    accelCtx.font = '9px system-ui';
+    accelCtx.fillText('阈值 ' + threshold.toFixed(0), 4, thresholdY - 4);
+
+    // Draw waveform
+    if (accelHistory.length < 2) { waveAnimFrame = requestAnimationFrame(drawWave); return; }
+
+    const stepX = w / ACCEL_HISTORY_MAX;
+    accelCtx.beginPath();
+    accelCtx.strokeStyle = 'var(--brand-primary)';
+    accelCtx.lineWidth = 2;
+    accelCtx.shadowColor = 'rgba(255,77,45,0.4)';
+    accelCtx.shadowBlur = 4;
+
+    for (let i = 0; i < accelHistory.length; i++) {
+      const x = i * stepX;
+      const y = h - Math.min(accelHistory[i] / maxVal, 1) * h;
+      if (i === 0) accelCtx.moveTo(x, y);
+      else accelCtx.lineTo(x, y);
+    }
+    accelCtx.stroke();
+    accelCtx.shadowBlur = 0;
+
+    waveAnimFrame = requestAnimationFrame(drawWave);
+  }
+  drawWave();
+}
+
+/* ============================================================
+   Training State
+   ============================================================ */
+let isTraining = false, isPaused = false, isResting = false;
+let totalPunches = 0, punchTimestamps = [];
+let currentSpeed = 0, maxSpeed = 0, bestCombo = 0, currentCombo = 0, comboTimeout = null;
+let currentRound = 1;
+let totalRounds = parseInt(localStorage.getItem('punchtrack-rounds') || '3');
+let roundDuration = parseInt(localStorage.getItem('punchtrack-duration') || '3');
+let restDuration = parseInt(localStorage.getItem('punchtrack-rest') || '60');
+let timeRemaining = roundDuration * 60;
+let soundEnabled = localStorage.getItem('punchtrack-sound') !== 'false';
+let vibrateEnabled = localStorage.getItem('punchtrack-vibrate') !== 'false';
+let timerInterval = null, speedInterval = null;
+let roundPunches = [];
+let history = JSON.parse(localStorage.getItem('punchtrack-history') || '[]');
+
+/* ============================================================
+   Audio
+   ============================================================ */
+let audioCtx = null;
+function getAudioContext() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playPunchSound() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(120, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.1);
+  } catch(e) {}
+}
+function playComboSound(count) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(Math.min(200 + count * 30, 600), ctx.currentTime);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.2);
+  } catch(e) {}
+}
+function playRoundEndSound() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    [800, 600, 400].forEach((freq, i) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.2);
+      osc.start(ctx.currentTime + i * 0.15);
+      osc.stop(ctx.currentTime + i * 0.15 + 0.2);
+    });
+  } catch(e) {}
+}
+function vibratePunch() {
+  if (!vibrateEnabled) return;
+  if (navigator.vibrate) navigator.vibrate(15);
+}
+
+/* ============================================================
+   Punch Registration (called by sensor OR keyboard)
+   ============================================================ */
+function registerPunch(magnitude) {
+  if (!isTraining || isPaused || isResting) return;
+
+  totalPunches++;
+  const now = Date.now();
+  punchTimestamps.push(now);
+
+  // Combo detection
+  if (currentCombo === 0 || (now - (punchTimestamps[punchTimestamps.length - 2] || 0)) < 500) {
+    currentCombo++;
+    if (currentCombo > bestCombo) bestCombo = currentCombo;
+  }
+  clearTimeout(comboTimeout);
+  comboTimeout = setTimeout(() => {
+    if (currentCombo >= 10) {
+      let msgKey = 'comboGreat';
+      if (currentCombo >= 30) msgKey = 'comboGod';
+      else if (currentCombo >= 15) msgKey = 'comboAmazing';
+      showComboFlash(t(msgKey, currentCombo));
+    }
+    currentCombo = 0;
+  }, 500);
+
+  flashCounter();
+  playPunchSound();
+  vibratePunch();
+
+  if (!roundPunches[currentRound - 1]) roundPunches[currentRound - 1] = 0;
+  roundPunches[currentRound - 1]++;
+
+  updateDisplay();
+}
+
+function flashCounter() {
+  const counter = document.getElementById('counterValue');
+  counter.classList.remove('punch-flash');
+  void counter.offsetWidth;
+  counter.classList.add('punch-flash');
+}
+
+function showComboFlash(msg) {
+  const flash = document.createElement('div');
+  flash.className = 'combo-flash';
+  flash.textContent = msg;
+  document.body.appendChild(flash);
+  playComboSound(currentCombo);
+  setTimeout(() => flash.remove(), 800);
+}
+
+/* ============================================================
+   Speed Calculation
+   ============================================================ */
+function calculateSpeed() {
+  const now = Date.now();
+  const oneSecondAgo = now - 1000;
+  punchTimestamps = punchTimestamps.filter(t => t > oneSecondAgo);
+  currentSpeed = punchTimestamps.length;
+
+  const fiveSecAgo = now - 5000;
+  const recentPunches = punchTimestamps.filter(t => t > fiveSecAgo);
+  const rollingMax = Math.max(...recentPunches.reduce((acc, t, i) => {
+    const windowPunches = recentPunches.filter(t2 => t2 >= t - 1000 && t2 <= t).length;
+    acc.push(windowPunches);
+    return acc;
+  }, [0]));
+  if (rollingMax > maxSpeed) maxSpeed = rollingMax;
+
+  const recentCount = recentPunches.length;
+  const ppm = Math.round((recentCount / 5) * 60);
+
+  document.getElementById('statValuePPM').textContent = ppm;
+  document.getElementById('statValueAvg').textContent = totalPunches > 0
+    ? Math.round(totalPunches / Math.max((roundDuration * 60 - timeRemaining) / 60, 0.1))
+    : 0;
+  document.getElementById('statValueMax').textContent = maxSpeed.toFixed(1);
+  document.getElementById('statValueCombo').textContent = bestCombo;
+}
+
+/* ============================================================
+   Display Update
+   ============================================================ */
+function updateDisplay() {
+  document.getElementById('counterValue').textContent = totalPunches;
+  document.getElementById('gaugeSpeed').textContent = currentSpeed;
+
+  const gaugeFill = document.getElementById('gaugeFill');
+  const circumference = 452.39;
+  const maxDisplaySpeed = 10;
+  const ratio = Math.min(currentSpeed / maxDisplaySpeed, 1);
+  const offset = circumference * (1 - ratio);
+  gaugeFill.setAttribute('stroke-dashoffset', offset);
+
+  gaugeFill.classList.remove('zone-low', 'zone-mid', 'zone-high', 'zone-max');
+  if (currentSpeed <= 2) gaugeFill.classList.add('zone-low');
+  else if (currentSpeed <= 4) gaugeFill.classList.add('zone-mid');
+  else if (currentSpeed <= 6) gaugeFill.classList.add('zone-high');
+  else gaugeFill.classList.add('zone-max');
+
+  const speedEl = document.getElementById('gaugeSpeed');
+  speedEl.style.color = currentSpeed <= 2 ? 'var(--punch-low)' :
+                        currentSpeed <= 4 ? 'var(--punch-mid)' :
+                        currentSpeed <= 6 ? 'var(--punch-high)' :
+                        'var(--punch-max)';
+
+  document.getElementById('zoneMarker').style.left = Math.min(ratio * 100, 100) + '%';
+
+  const comboEl = document.getElementById('comboText');
+  comboEl.textContent = (currentCombo >= 5 && isTraining && !isPaused) ? t('comboGreat', currentCombo) : '';
+  if (currentCombo >= 5) comboEl.style.color = 'var(--brand-primary)';
+
+  calculateSpeed();
+}
+
+/* ============================================================
+   Timer
+   ============================================================ */
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (isPaused || isResting) return;
+    timeRemaining--;
+    const timerEl = document.getElementById('timerDisplay');
+    timerEl.textContent = formatTime(timeRemaining);
+    timerEl.classList.remove('warning', 'danger');
+    if (timeRemaining <= 10 && timeRemaining > 0) timerEl.classList.add('danger');
+    else if (timeRemaining <= 30 && timeRemaining > 0) timerEl.classList.add('warning');
+
+    if (timeRemaining <= 0) {
+      if (currentRound < totalRounds) startRest();
+      else endTraining();
+    }
+    updateDisplay();
+  }, 1000);
+}
+
+function startRest() {
+  isResting = true;
+  document.getElementById('timerDisplay').classList.remove('warning', 'danger');
+  document.getElementById('timerDisplay').textContent = t('restPeriod');
+  playRoundEndSound();
+  showToast(t('roundComplete') + ' — ' + t('restPeriod') + ' ' + restDuration + 's');
+  clearInterval(timerInterval);
+  let restRemaining = restDuration;
+  timerInterval = setInterval(() => {
+    restRemaining--;
+    document.getElementById('timerDisplay').textContent = 'REST ' + restRemaining + 's';
+    if (restRemaining <= 0) {
+      isResting = false;
+      currentRound++;
+      timeRemaining = roundDuration * 60;
+      document.getElementById('roundValue').textContent = currentRound + '/' + totalRounds;
+      document.getElementById('timerDisplay').textContent = formatTime(timeRemaining);
+      document.getElementById('timerDisplay').classList.remove('warning', 'danger');
+      clearInterval(timerInterval);
+      startTimer();
+    }
+  }, 1000);
+}
+
+/* ============================================================
+   Training Controls
+   ============================================================ */
+function toggleTraining() {
+  if (!isTraining) startTraining();
+  else if (isPaused) resumeTraining();
+  else pauseTraining();
+}
+
+function startTraining() {
+  // Try to enable sensor
+  if (!sensorActive && typeof DeviceMotionEvent !== 'undefined') {
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      // iOS — show prompt
+      document.getElementById('sensorPrompt').classList.add('visible');
+    } else {
+      enableSensor();
+    }
+  }
+
+  // If still no sensor, show fallback note
+  if (!sensorActive) {
+    showToast(t('toastSensorUnavailable'));
+  }
+
+  isTraining = true; isPaused = false; isResting = false;
+  totalPunches = 0; punchTimestamps = [];
+  currentSpeed = 0; maxSpeed = 0; bestCombo = 0; currentCombo = 0;
+  currentRound = 1;
+  totalRounds = parseInt(localStorage.getItem('punchtrack-rounds') || '3');
+  roundDuration = parseInt(localStorage.getItem('punchtrack-duration') || '3');
+  restDuration = parseInt(localStorage.getItem('punchtrack-rest') || '60');
+  timeRemaining = roundDuration * 60;
+  roundPunches = [];
+
+  document.getElementById('roundDurationVal').textContent = roundDuration;
+  document.getElementById('roundsVal').textContent = totalRounds;
+  document.getElementById('restVal').textContent = restDuration;
+
+  document.getElementById('btnStart').classList.remove('paused');
+  document.getElementById('timerDisplay').classList.remove('warning', 'danger');
+  document.getElementById('timerDisplay').textContent = formatTime(timeRemaining);
+  document.getElementById('roundValue').textContent = '1/' + totalRounds;
+  document.getElementById('counterValue').textContent = '0';
+  document.getElementById('gaugeSpeed').textContent = '0';
+  document.getElementById('comboText').textContent = '';
+  document.getElementById('statValuePPM').textContent = '0';
+  document.getElementById('statValueAvg').textContent = '0.0';
+  document.getElementById('statValueMax').textContent = '0.0';
+  document.getElementById('statValueCombo').textContent = '0';
+  document.getElementById('cardPPM').classList.add('highlight');
+  document.getElementById('gaugeFill').setAttribute('stroke-dashoffset', '452.39');
+  document.getElementById('gaugeFill').classList.remove('zone-low', 'zone-mid', 'zone-high', 'zone-max');
+  document.getElementById('zoneMarker').style.left = '0%';
+
+  updateStartButtonText();
+  startTimer();
+
+  if (speedInterval) clearInterval(speedInterval);
+  speedInterval = setInterval(updateDisplay, 200);
+
+  try { getAudioContext(); } catch(e) {}
+}
+
+function pauseTraining() {
+  isPaused = true;
+  document.getElementById('btnStart').classList.add('paused');
+  updateStartButtonText();
+}
+function resumeTraining() {
+  isPaused = false;
+  document.getElementById('btnStart').classList.remove('paused');
+  updateStartButtonText();
+}
+function resetTraining() {
+  if (isTraining) {
+    if (confirm(currentLang === 'zh' ? '确定要重置当前训练吗？' : 'Reset current session?')) {
+      endTrainingWithoutSave();
+      showToast(t('reset'));
+    }
+  }
+}
+
+function endTraining() {
+  playRoundEndSound();
+  const session = {
+    date: new Date().toISOString(),
+    totalPunches, maxSpeed,
+    avgSpeed: totalPunches > 0 ? (totalPunches / (totalRounds * roundDuration)).toFixed(1) : 0,
+    bestCombo, rounds: totalRounds, roundDuration,
+    roundPunches: [...roundPunches],
+  };
+  history.unshift(session);
+  if (history.length > 50) history = history.slice(0, 50);
+  localStorage.setItem('punchtrack-history', JSON.stringify(history));
+  renderHistory();
+  showToast(t('sessionSaved'));
+  endTrainingWithoutSave();
+}
+
+function endTrainingWithoutSave() {
+  isTraining = false; isPaused = false; isResting = false;
+  totalPunches = 0; currentSpeed = 0;
+  clearInterval(timerInterval); clearInterval(speedInterval);
+  timerInterval = null; speedInterval = null;
+  clearTimeout(comboTimeout);
+
+  document.getElementById('btnStart').classList.remove('paused');
+  document.getElementById('timerDisplay').classList.remove('warning', 'danger');
+  document.getElementById('timerDisplay').textContent = formatTime(roundDuration * 60);
+  document.getElementById('roundValue').textContent = '1/' + totalRounds;
+  document.getElementById('counterValue').textContent = '0';
+  document.getElementById('gaugeSpeed').textContent = '0';
+  document.getElementById('comboText').textContent = '';
+  document.getElementById('gaugeFill').setAttribute('stroke-dashoffset', '452.39');
+  document.getElementById('gaugeFill').classList.remove('zone-low', 'zone-mid', 'zone-high', 'zone-max');
+  document.getElementById('zoneMarker').style.left = '0%';
+  document.getElementById('cardPPM').classList.remove('highlight');
+
+  updateStartButtonText();
+}
+
+/* ============================================================
+   History
+   ============================================================ */
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (history.length === 0) {
+    list.innerHTML = '<div class="history-empty" id="historyEmpty">' + t('historyEmpty') + '</div>';
+    return;
+  }
+  list.innerHTML = history.slice(0, 20).map(s => {
+    const d = new Date(s.date);
+    const dateStr = currentLang === 'zh'
+      ? `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`
+      : d.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' ' + String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    return `<div class="history-item">
+      <div class="history-item-left">
+        <span class="history-date">${dateStr}</span>
+        <span class="history-meta">${s.rounds} ${currentLang==='zh'?'回合':'rds'} · ${s.roundDuration}${currentLang==='zh'?'分':'min'} · ${currentLang==='zh'?'连击':'combo'} ${s.bestCombo}</span>
+      </div>
+      <div class="history-item-right">
+        <span class="history-total">${s.totalPunches}</span>
+        <span class="history-speed">${s.maxSpeed.toFixed(1)} ${t('speedUnit')}</span>
+      </div></div>`;
+  }).join('');
+}
+
+function clearHistory() {
+  if (confirm(currentLang === 'zh' ? '确定清空所有训练记录？' : 'Clear all history?')) {
+    history = [];
+    localStorage.setItem('punchtrack-history', JSON.stringify(history));
+    renderHistory();
+    showToast(t('historyClear'));
+  }
+}
+
+/* ============================================================
+   Settings
+   ============================================================ */
+function openSettings() {
+  document.getElementById('settingsOverlay').classList.add('open');
+  document.getElementById('roundDurationVal').textContent = roundDuration;
+  document.getElementById('roundsVal').textContent = totalRounds;
+  document.getElementById('restVal').textContent = restDuration;
+  document.getElementById('toggleSound').checked = soundEnabled;
+  document.getElementById('toggleVibrate').checked = vibrateEnabled;
+  document.getElementById('sensitivitySlider').value = sensorSensitivity;
+  updateSettingsText();
+}
+function closeSettings() {
+  document.getElementById('settingsOverlay').classList.remove('open');
+}
+function adjustRoundDuration(delta) {
+  roundDuration = Math.max(1, Math.min(10, roundDuration + delta));
+  timeRemaining = roundDuration * 60;
+  document.getElementById('roundDurationVal').textContent = roundDuration;
+  document.getElementById('settingRoundDurationDesc').textContent = t('settingRoundDurationDesc', roundDuration);
+  localStorage.setItem('punchtrack-duration', roundDuration);
+  if (!isTraining) document.getElementById('timerDisplay').textContent = formatTime(timeRemaining);
+}
+function adjustRounds(delta) {
+  totalRounds = Math.max(1, Math.min(12, totalRounds + delta));
+  document.getElementById('roundsVal').textContent = totalRounds;
+  document.getElementById('settingRoundsDesc').textContent = t('settingRoundsDesc', totalRounds);
+  localStorage.setItem('punchtrack-rounds', totalRounds);
+  if (!isTraining) document.getElementById('roundValue').textContent = '1/' + totalRounds;
+}
+function adjustRest(delta) {
+  restDuration = Math.max(10, Math.min(180, restDuration + delta));
+  document.getElementById('restVal').textContent = restDuration;
+  document.getElementById('settingRestDesc').textContent = t('settingRestDesc', restDuration);
+  localStorage.setItem('punchtrack-rest', restDuration);
+}
+function toggleSoundFx() {
+  soundEnabled = document.getElementById('toggleSound').checked;
+  localStorage.setItem('punchtrack-sound', soundEnabled);
+}
+function toggleVibrateFx() {
+  vibrateEnabled = document.getElementById('toggleVibrate').checked;
+  localStorage.setItem('punchtrack-vibrate', vibrateEnabled);
+}
+function updateStartButtonText() {
+  if (!isTraining) {
+    document.getElementById('btnStartText').textContent = t('startTraining');
+    document.getElementById('btnStartIcon').textContent = '▶';
+  } else if (isPaused) {
+    document.getElementById('btnStartText').textContent = t('resumeTraining');
+    document.getElementById('btnStartIcon').textContent = '▶';
+  } else {
+    document.getElementById('btnStartText').textContent = t('pauseTraining');
+    document.getElementById('btnStartIcon').textContent = '⏸';
+  }
+  document.getElementById('btnResetText').textContent = t('reset');
+}
+function updateAllText() {
+  document.getElementById('gaugeUnit').textContent = t('gaugeUnit');
+  document.getElementById('gaugeLabel').textContent = t('gaugeLabel');
+  document.getElementById('zoneLabel1').textContent = t('zone1');
+  document.getElementById('zoneLabel2').textContent = t('zone2');
+  document.getElementById('zoneLabel3').textContent = t('zone3');
+  document.getElementById('zoneLabel4').textContent = t('zone4');
+  document.getElementById('counterLabel').textContent = t('counterLabel');
+  document.getElementById('roundLabel').textContent = t('roundLabel');
+  document.getElementById('statLabelPPM').textContent = t('statPPM');
+  document.getElementById('statLabelAvg').textContent = t('statAvg');
+  document.getElementById('statLabelMax').textContent = t('statMax');
+  document.getElementById('statLabelCombo').textContent = t('statCombo');
+  document.getElementById('historyTitle').textContent = t('historyTitle');
+  document.getElementById('historyClear').textContent = t('historyClear');
+  document.getElementById('sensorPromptTitle').textContent = t('sensorPromptTitle');
+  document.getElementById('sensorPromptDesc').textContent = t('sensorPromptDesc');
+  document.getElementById('sensorPromptBtn').textContent = t('sensorPromptBtn');
+  updateStartButtonText();
+  updateSettingsText();
+  renderHistory();
+  // Refresh sensor status text
+  if (sensorActive) {
+    document.getElementById('sensorStatusText').textContent = sensorCalibrating ? t('sensorCalibrating') : t('sensorActive');
+  } else {
+    document.getElementById('sensorStatusText').textContent = t('sensorStandby');
+  }
+}
+function updateSettingsText() {
+  document.getElementById('settingsTitle').textContent = t('settingsTitle');
+  document.getElementById('settingRoundDuration').textContent = t('settingRoundDuration');
+  document.getElementById('settingRoundDurationDesc').textContent = t('settingRoundDurationDesc', roundDuration);
+  document.getElementById('settingRounds').textContent = t('settingRounds');
+  document.getElementById('settingRoundsDesc').textContent = t('settingRoundsDesc', totalRounds);
+  document.getElementById('settingRest').textContent = t('settingRest');
+  document.getElementById('settingRestDesc').textContent = t('settingRestDesc', restDuration);
+  document.getElementById('settingSound').textContent = t('settingSound');
+  document.getElementById('settingSoundDesc').textContent = t('settingSoundDesc');
+  document.getElementById('settingVibrate').textContent = t('settingVibrate');
+  document.getElementById('settingVibrateDesc').textContent = t('settingVibrateDesc');
+  document.getElementById('settingSensitivity').textContent = t('settingSensitivity');
+  const labels = currentLang === 'zh' ? ['极低','低','中','高','极高'] : ['Very Low','Low','Medium','High','Very High'];
+  document.getElementById('settingSensitivityDesc').textContent = t('settingSensitivityDesc', labels[sensorSensitivity-1]);
+  document.getElementById('btnCancel').textContent = t('btnCancel');
+  document.getElementById('btnSave').textContent = t('btnSave');
+}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+let toastTimeout;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+/* ============================================================
+   Desktop fallback — Spacebar simulates a punch
+   ============================================================ */
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && isTraining && !isPaused) {
+    e.preventDefault();
+    registerPunch(20); // simulate 20 m/s² punch
+  }
+});
+
+/* ============================================================
+   Settings overlay click-outside
+   ============================================================ */
+document.getElementById('settingsOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeSettings();
+});
+
+/* ============================================================
+   Init
+   ============================================================ */
+function init() {
+  totalRounds = parseInt(localStorage.getItem('punchtrack-rounds') || '3');
+  roundDuration = parseInt(localStorage.getItem('punchtrack-duration') || '3');
+  restDuration = parseInt(localStorage.getItem('punchtrack-rest') || '60');
+  soundEnabled = localStorage.getItem('punchtrack-sound') !== 'false';
+  vibrateEnabled = localStorage.getItem('punchtrack-vibrate') !== 'false';
+  sensorSensitivity = parseInt(localStorage.getItem('punchtrack-sensitivity') || '3');
+  timeRemaining = roundDuration * 60;
+
+  applyTheme();
+  updateAllText();
+  renderHistory();
+
+  document.getElementById('timerDisplay').textContent = formatTime(timeRemaining);
+  document.getElementById('roundValue').textContent = '1/' + totalRounds;
+  document.getElementById('toggleSound').checked = soundEnabled;
+  document.getElementById('toggleVibrate').checked = vibrateEnabled;
+  document.getElementById('sensitivitySlider').value = sensorSensitivity;
+
+  // Try auto-enable sensor (works on Android, may not on iOS without gesture)
+  if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+    // Android — auto-enable
+    enableSensor();
+    setSensorStatus('active');
+  } else if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    // iOS — needs user gesture, show prompt
+    document.getElementById('sensorPrompt').classList.add('visible');
+    setSensorStatus('standby');
+  } else {
+    setSensorStatus('unavailable');
+    showToast(t('toastSensorUnavailable'));
+  }
+}
+
+init();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PunchTrack — 训练历史</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-primary: #0D0D14; --bg-surface: #181824; --bg-elevated: #222236;
+  --border-default: #2A2A40; --border-active: rgba(255,77,45,0.25);
+  --text-primary: #F0F0F5; --text-secondary: #A0A0B5; --text-muted: #606078;
+  --brand-primary: #FF4D2D; --brand-hover: #E63E1F; --brand-glow: rgba(255,77,45,0.35);
+  --accent-energy: #FF9100; --accent-success: #00E676; --accent-info: #448AFF;
+  --accent-warning: #FFD600; --accent-danger: #FF1744;
+  --punch-jab: #448AFF; --punch-cross: #FF4D2D; --punch-hook: #FF9100; --punch-uppercut: #AA00FF;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.30); --shadow-md: 0 4px 16px rgba(0,0,0,0.40);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.50); --shadow-xl: 0 16px 48px rgba(0,0,0,0.55);
+  --font-display: 'Bebas Neue', 'Impact', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Menlo', monospace;
+  --space-xs: 4px; --space-sm: 8px; --space-md: 16px;
+  --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px;
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 20px; --radius-xl: 24px; --radius-full: 9999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-theme="light"] {
+  --bg-primary: #F5F5F7; --bg-surface: #FFFFFF; --bg-elevated: #FAFAFA;
+  --border-default: #E0E0E8; --border-active: rgba(255,77,45,0.20);
+  --text-primary: #1A1A2E; --text-secondary: #6B6B7B; --text-muted: #9E9EAD;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06); --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10); --shadow-xl: 0 16px 48px rgba(0,0,0,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; height: 100%; }
+body {
+  font-family: var(--font-body); background: var(--bg-primary); color: var(--text-primary);
+  min-height: 100vh; min-height: 100dvh;
+  transition: background 0.4s var(--ease-out), color 0.4s var(--ease-out);
+  display: flex; justify-content: center;
+}
+
+.page-wrap {
+  width: 100%; max-width: 480px; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  background: var(--bg-primary);
+}
+
+/* Header */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  padding-top: max(var(--space-lg), env(safe-area-inset-top));
+  flex-shrink: 0; background: var(--bg-primary); z-index: 100;
+  border-bottom: 1px solid var(--border-default);
+}
+.header-left { display: flex; align-items: center; gap: var(--space-sm); }
+.back-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-default); background: transparent;
+  color: var(--text-secondary); cursor: pointer; font-size: 16px;
+  transition: all 0.2s var(--ease-out);
+}
+.back-btn:active { background: var(--bg-elevated); color: var(--text-primary); }
+.page-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: 1px; color: var(--text-primary); }
+.header-right { display: flex; align-items: center; gap: var(--space-xs); }
+.header-btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  border: none; background: transparent; color: var(--text-secondary);
+  cursor: pointer; font-size: 16px; transition: all 0.2s var(--ease-out);
+}
+.header-btn:active { background: var(--bg-elevated); color: var(--text-primary); transform: scale(0.92); }
+
+/* Stats Summary */
+.summary-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+}
+.summary-card {
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); padding: var(--space-sm);
+  text-align: center; display: flex; flex-direction: column; gap: 2px;
+}
+.summary-val { font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--text-primary); }
+.summary-lbl { font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Sort Tabs */
+.sort-tabs {
+  display: flex; gap: 4px; padding: 0 var(--space-lg); margin-bottom: var(--space-sm);
+  background: var(--bg-elevated); border-radius: var(--radius-md); margin: 0 var(--space-lg);
+}
+.sort-tab {
+  flex: 1; padding: 10px 6px; text-align: center; font-size: 13px; font-weight: 600;
+  color: var(--text-muted); background: transparent; border: none; border-radius: var(--radius-sm);
+  cursor: pointer; transition: all 0.2s var(--ease-out); white-space: nowrap;
+}
+.sort-tab.active { background: var(--brand-primary); color: #FFF; box-shadow: 0 2px 12px var(--brand-glow); }
+
+/* List */
+.history-list-wrap {
+  flex: 1; overflow-y: auto; padding: var(--space-md) var(--space-lg);
+  padding-bottom: max(var(--space-2xl), env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: var(--space-sm);
+  -webkit-overflow-scrolling: touch;
+}
+.history-list-wrap::-webkit-scrollbar { width: 3px; }
+.history-list-wrap::-webkit-scrollbar-track { background: transparent; }
+.history-list-wrap::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 3px; }
+
+/* Day Card */
+.day-card {
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg); padding: var(--space-md);
+  display: flex; flex-direction: column; gap: var(--space-sm);
+  transition: border-color 0.2s var(--ease-out);
+  position: relative; overflow: hidden;
+}
+.day-card.rank-1 { border-color: var(--brand-primary); box-shadow: 0 0 20px rgba(255,77,45,0.10); }
+.day-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.day-date { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.day-rank {
+  font-family: var(--font-display); font-size: 14px; font-weight: 700;
+  padding: 2px 10px; border-radius: var(--radius-full); letter-spacing: 0.5px;
+}
+.day-rank.gold { background: rgba(255,145,0,0.15); color: var(--accent-energy); }
+.day-rank.silver { background: rgba(160,160,181,0.12); color: var(--text-secondary); }
+.day-rank.bronze { background: rgba(255,77,45,0.10); color: var(--brand-primary); }
+.day-rank.normal { background: var(--bg-elevated); color: var(--text-muted); }
+.day-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-sm);
+}
+.day-stat { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.day-stat-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.day-stat-lbl { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+.day-stat-val.highlight { color: var(--brand-primary); }
+.day-stat-val.highlight-combo { color: var(--accent-energy); }
+
+/* Empty State */
+.empty-state {
+  text-align: center; padding: var(--space-2xl) var(--space-lg); color: var(--text-muted);
+}
+.empty-state-icon { font-size: 48px; margin-bottom: var(--space-md); }
+.empty-state-title { font-size: 16px; font-weight: 700; margin-bottom: var(--space-xs); }
+.empty-state-desc { font-size: 13px; line-height: 1.6; }
+
+@media (min-width: 768px) {
+  .day-stats { grid-template-columns: repeat(3, 1fr); }
+  .summary-row { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <header class="page-header">
+    <div class="header-left">
+      <button class="back-btn" onclick="window.close()" title="返回">←</button>
+      <span class="page-title" id="pageTitle">训练历史</span>
+    </div>
+    <div class="header-right">
+      <button class="header-btn" onclick="toggleLanguage()" title="语言">🌐</button>
+      <button class="header-btn" id="btnTheme" onclick="toggleTheme()" title="主题">🌙</button>
+    </div>
+  </header>
+
+  <!-- Summary -->
+  <div class="summary-row">
+    <div class="summary-card"><span class="summary-val" id="sumDays">0</span><span class="summary-lbl" id="sumDaysLbl">训练天数</span></div>
+    <div class="summary-card"><span class="summary-val" id="sumPunches">0</span><span class="summary-lbl" id="sumPunchesLbl">总拳数</span></div>
+    <div class="summary-card"><span class="summary-val" id="sumSessions">0</span><span class="summary-lbl" id="sumSessionsLbl">总场次</span></div>
+  </div>
+
+  <!-- Sort Tabs -->
+  <div class="sort-tabs">
+    <button class="sort-tab active" data-sort="punches" onclick="setSortMode('punches')" id="tabPunches">🥊 拳数排行</button>
+    <button class="sort-tab" data-sort="date" onclick="setSortMode('date')" id="tabDate">📅 日期</button>
+    <button class="sort-tab" data-sort="combo" onclick="setSortMode('combo')" id="tabCombo">🔥 最长连击</button>
+  </div>
+
+  <!-- Day Cards -->
+  <div class="history-list-wrap" id="historyListWrap">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-state-icon">📭</div>
+      <div class="empty-state-title" id="emptyTitle">暂无训练记录</div>
+      <div class="empty-state-desc" id="emptyDesc">完成训练后，每日数据将在此展示。<br>支持按拳数、日期、最长连击三种维度排序查看。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   i18n
+   ============================================================ */
+const i18n = {
+  zh: {
+    pageTitle:'训练历史', sumDaysLbl:'训练天数', sumPunchesLbl:'总拳数', sumSessionsLbl:'总场次',
+    tabPunches:'🥊 拳数排行', tabDate:'📅 日期', tabCombo:'🔥 最长连击',
+    statPunches:'总拳数', statSpeed:'最高速度', statCombo:'最长连击',
+    statSessions:'训练场次', speedUnit:'拳/秒',
+    rankGold:'🥇', rankSilver:'🥈', rankBronze:'🥉',
+    emptyTitle:'暂无训练记录', emptyDesc:'完成训练后，每日数据将在此展示。\n支持按拳数、日期、最长连击三种维度排序查看。',
+    themeLight:'浅色', themeDark:'深色',
+  },
+  en: {
+    pageTitle:'Training History', sumDaysLbl:'Training Days', sumPunchesLbl:'Total Punches', sumSessionsLbl:'Total Sessions',
+    tabPunches:'🥊 By Punches', tabDate:'📅 By Date', tabCombo:'🔥 By Combo',
+    statPunches:'Punches', statSpeed:'Max Speed', statCombo:'Best Combo',
+    statSessions:'Sessions', speedUnit:'punches/s',
+    rankGold:'🥇', rankSilver:'🥈', rankBronze:'🥉',
+    emptyTitle:'No Records Yet', emptyDesc:'After completing training sessions,\ndaily data will appear here.\nSort by punches, date, or longest combo.',
+    themeLight:'Light', themeDark:'Dark',
+  }
+};
+
+let currentLang = localStorage.getItem('punchtrack-lang')||'zh';
+function t(key,...a){ let s=(i18n[currentLang]&&i18n[currentLang][key])||i18n.zh[key]||key; a.forEach((v,i)=>{s=s.replace(`{${i}}`,v)}); return s; }
+
+/* ============================================================
+   Theme
+   ============================================================ */
+let currentTheme = localStorage.getItem('punchtrack-theme')||'dark';
+function applyTheme(){ document.documentElement.setAttribute('data-theme',currentTheme); document.getElementById('btnTheme').innerHTML=currentTheme==='dark'?'🌙':'☀️'; }
+function toggleTheme(){ currentTheme=currentTheme==='dark'?'light':'dark'; localStorage.setItem('punchtrack-theme',currentTheme); applyTheme(); }
+function toggleLanguage(){ currentLang=currentLang==='zh'?'en':'zh'; localStorage.setItem('punchtrack-lang',currentLang); renderAll(); }
+
+/* ============================================================
+   Data
+   ============================================================ */
+let sortMode = 'punches'; // 'punches' | 'date' | 'combo'
+let dailyData = [];
+
+function aggregateByDate(rawHistory) {
+  const daily = {};
+  (rawHistory||[]).forEach(s => {
+    const dateKey = s.date.split('T')[0]; // YYYY-MM-DD
+    if (!daily[dateKey]) {
+      daily[dateKey] = { date: dateKey, totalPunches: 0, maxSpeed: 0, bestCombo: 0, sessions: 0, roundPunches: [] };
+    }
+    daily[dateKey].totalPunches += s.totalPunches || 0;
+    daily[dateKey].maxSpeed = Math.max(daily[dateKey].maxSpeed, s.maxSpeed || 0);
+    daily[dateKey].bestCombo = Math.max(daily[dateKey].bestCombo, s.bestCombo || 0);
+    daily[dateKey].sessions++;
+    if (s.roundPunches) daily[dateKey].roundPunches.push(...s.roundPunches);
+  });
+  return Object.values(daily);
+}
+
+function sortData(data, mode) {
+  switch(mode) {
+    case 'punches': return [...data].sort((a,b) => b.totalPunches - a.totalPunches);
+    case 'date':    return [...data].sort((a,b) => b.date.localeCompare(a.date));
+    case 'combo':   return [...data].sort((a,b) => b.bestCombo - a.bestCombo);
+    default: return data;
+  }
+}
+
+function getRankClass(idx) {
+  if (idx === 0) return 'gold';
+  if (idx === 1) return 'silver';
+  if (idx === 2) return 'bronze';
+  return 'normal';
+}
+
+function getRankEmoji(idx) {
+  if (idx === 0) return t('rankGold');
+  if (idx === 1) return t('rankSilver');
+  if (idx === 2) return t('rankBronze');
+  return '#'+(idx+1);
+}
+
+function formatDate(dateKey) {
+  const d = new Date(dateKey + 'T00:00:00');
+  if (currentLang === 'zh') {
+    const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+    return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${weekdays[d.getDay()]}`;
+  } else {
+    return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  }
+}
+
+/* ============================================================
+   Render
+   ============================================================ */
+function renderAll() {
+  const raw = JSON.parse(localStorage.getItem('punchtrack-history')||'[]');
+  dailyData = aggregateByDate(raw);
+  renderSummary();
+  renderList();
+  updateTabTexts();
+}
+
+function renderSummary() {
+  document.getElementById('sumDays').textContent = dailyData.length;
+  document.getElementById('sumPunches').textContent = dailyData.reduce((s,d)=>s+d.totalPunches,0);
+  document.getElementById('sumSessions').textContent = dailyData.reduce((s,d)=>s+d.sessions,0);
+  document.getElementById('sumDaysLbl').textContent = t('sumDaysLbl');
+  document.getElementById('sumPunchesLbl').textContent = t('sumPunchesLbl');
+  document.getElementById('sumSessionsLbl').textContent = t('sumSessionsLbl');
+  document.getElementById('pageTitle').textContent = t('pageTitle');
+}
+
+function renderList() {
+  const wrap = document.getElementById('historyListWrap');
+  const sorted = sortData(dailyData, sortMode);
+
+  if (sorted.length === 0) {
+    wrap.innerHTML = `<div class="empty-state" id="emptyState">
+      <div class="empty-state-icon">📭</div>
+      <div class="empty-state-title">${t('emptyTitle')}</div>
+      <div class="empty-state-desc">${t('emptyDesc')}</div>
+    </div>`;
+    return;
+  }
+
+  const highlightKey = sortMode === 'punches' ? 'totalPunches' : (sortMode === 'combo' ? 'bestCombo' : null);
+
+  wrap.innerHTML = sorted.map((d, idx) => {
+    const rankCls = sortMode === 'date' ? '' : ` rank-${idx===0?'1':''}`;
+    const isDateMode = sortMode === 'date';
+
+    return `<div class="day-card${rankCls}">
+      <div class="day-card-header">
+        <span class="day-date">${formatDate(d.date)}</span>
+        ${isDateMode ? '' : `<span class="day-rank ${getRankClass(idx)}">${getRankEmoji(idx)}</span>`}
+      </div>
+      <div class="day-stats">
+        <div class="day-stat">
+          <span class="day-stat-val${highlightKey==='totalPunches'?' highlight':''}">${d.totalPunches}</span>
+          <span class="day-stat-lbl">${t('statPunches')}</span>
+        </div>
+        <div class="day-stat">
+          <span class="day-stat-val${highlightKey==='bestCombo'?' highlight-combo':''}">${d.bestCombo}</span>
+          <span class="day-stat-lbl">${t('statCombo')}</span>
+        </div>
+        <div class="day-stat">
+          <span class="day-stat-val">${d.sessions}</span>
+          <span class="day-stat-lbl">${t('statSessions')}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateTabTexts() {
+  document.getElementById('tabPunches').textContent = t('tabPunches');
+  document.getElementById('tabDate').textContent = t('tabDate');
+  document.getElementById('tabCombo').textContent = t('tabCombo');
+}
+
+function setSortMode(mode) {
+  sortMode = mode;
+  document.querySelectorAll('.sort-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.sort-tab[data-sort="${mode}"]`).classList.add('active');
+  renderList();
+}
+
+/* ============================================================
+   Init
+   ============================================================ */
+function init() {
+  applyTheme();
+  // Listen for storage changes from main page
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'punchtrack-history') renderAll();
+  });
+  renderAll();
+}
+init();
+
+</script>
+</body>
+</html>

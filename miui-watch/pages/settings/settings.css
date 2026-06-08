@@ -1,0 +1,92 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #0D0D14;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 900;
+  color: #F0F0F5;
+  margin-bottom: 24px;
+}
+
+.section {
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 24px;
+  color: #A0A0B5;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+.row-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chip {
+  min-width: 120px;
+  height: 60px;
+  border-radius: 30px;
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background-color: #222236;
+  color: #A0A0B5;
+}
+
+.chip.active {
+  background-color: #FF4D2D;
+  color: #FFFFFF;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-stepper {
+  width: 60px;
+  height: 60px;
+  border-radius: 30px;
+  font-size: 32px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background-color: #222236;
+  color: #F0F0F5;
+}
+
+.stepper-value {
+  font-size: 32px;
+  font-weight: 900;
+  color: #F0F0F5;
+  min-width: 80px;
+  text-align: center;
+}
+
+.back-link {
+  margin-top: 24px;
+  font-size: 28px;
+  font-weight: 800;
+  color: #FF4D2D;
+  text-align: center;
+}

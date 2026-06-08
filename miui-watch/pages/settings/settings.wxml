@@ -1,0 +1,67 @@
+<view class="container">
+  <text class="title">Settings</text>
+
+  <!-- Training Mode -->
+  <view class="section">
+    <text class="section-title">Training Mode</text>
+    <view class="row">
+      <button
+        class="chip {{settings.trainingMode === 'speed' ? 'active' : ''}}"
+        bindtap="onModeSpeed"
+      >Speed</button>
+      <button
+        class="chip {{settings.trainingMode === 'type' ? 'active' : ''}}"
+        bindtap="onModeType"
+      >Type</button>
+    </view>
+  </view>
+
+  <!-- Round Duration -->
+  <view class="section">
+    <text class="section-title">Round Duration</text>
+    <view class="stepper">
+      <button class="btn-stepper" bindtap="onRoundMinus">-</button>
+      <text class="stepper-value">{{roundDurationText}}</text>
+      <button class="btn-stepper" bindtap="onRoundPlus">+</button>
+    </view>
+  </view>
+
+  <!-- Total Rounds -->
+  <view class="section">
+    <text class="section-title">Rounds</text>
+    <view class="stepper">
+      <button class="btn-stepper" bindtap="onRoundsMinus">-</button>
+      <text class="stepper-value">{{settings.totalRounds}}</text>
+      <button class="btn-stepper" bindtap="onRoundsPlus">+</button>
+    </view>
+  </view>
+
+  <!-- Rest Duration -->
+  <view class="section">
+    <text class="section-title">Rest Duration</text>
+    <view class="stepper">
+      <button class="btn-stepper" bindtap="onRestMinus">-</button>
+      <text class="stepper-value">{{settings.restDurationSeconds}}s</text>
+      <button class="btn-stepper" bindtap="onRestPlus">+</button>
+    </view>
+  </view>
+
+  <!-- Sensitivity -->
+  <view class="section">
+    <text class="section-title">Sensitivity</text>
+    <view class="stepper">
+      <button class="btn-stepper" bindtap="onSensMinus">-</button>
+      <text class="stepper-value">{{settings.sensitivity}}</text>
+      <button class="btn-stepper" bindtap="onSensPlus">+</button>
+    </view>
+  </view>
+
+  <!-- Haptics -->
+  <view class="section row-between">
+    <text class="section-title">Haptics</text>
+    <switch checked="{{settings.hapticsEnabled}}" bindchange="onHapticsToggle" />
+  </view>
+
+  <!-- Back -->
+  <navigator url="/pages/index/index" class="back-link">BACK</navigator>
+</view>

@@ -1,0 +1,64 @@
+<view class="container">
+  <!-- Speed gauge -->
+  <view class="gauge">
+    <canvas class="gauge-canvas" canvas-id="speedGauge" id="speedGauge"></canvas>
+    <view class="gauge-center">
+      <text class="speed-value">{{speedDisplay}}</text>
+      <text class="speed-unit">punches/s</text>
+    </view>
+  </view>
+
+  <!-- Punch counter -->
+  <view class="counter">
+    <text class="counter-label">TOTAL</text>
+    <text class="counter-value">{{totalPunches}}</text>
+    <text wx:if="{{currentCombo >= 5}}" class="combo-text">COMBO x{{currentCombo}}</text>
+  </view>
+
+  <!-- Timer -->
+  <view class="timer">
+    <text wx:if="{{isResting}}" class="rest-label">REST</text>
+    <text class="timer-value {{timeRemaining <= 10 && !isResting ? 'danger' : ''}}">{{timerText}}</text>
+    <view class="round-info">
+      <text class="round-label">ROUND</text>
+      <text class="round-value">{{currentRound}}/{{totalRounds}}</text>
+    </view>
+  </view>
+
+  <!-- Controls -->
+  <view class="controls">
+    <button
+      wx:if="{{phase === 'idle' || phase === 'complete'}}"
+      class="btn btn-primary"
+      bindtap="onStart"
+    >START</button>
+
+    <button
+      wx:if="{{phase === 'training' || phase === 'resting'}}"
+      class="btn btn-warning"
+      bindtap="onPause"
+    >PAUSE</button>
+
+    <button
+      wx:if="{{phase === 'paused'}}"
+      class="btn btn-success"
+      bindtap="onResume"
+    >RESUME</button>
+
+    <button
+      wx:if="{{phase === 'training' || phase === 'resting' || phase === 'paused'}}"
+      class="btn btn-danger"
+      bindtap="onStop"
+    >STOP</button>
+  </view>
+
+  <!-- Settings -->
+  <navigator wx:if="{{phase === 'idle' || phase === 'complete'}}" url="/pages/settings/settings" class="settings-link">
+    Settings
+  </navigator>
+
+  <!-- Sensor status -->
+  <view class="sensor-status">
+    <text class="sensor-text">{{sensorText}}</text>
+  </view>
+</view>

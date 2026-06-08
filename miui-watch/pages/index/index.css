@@ -1,0 +1,172 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #0D0D14;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+/* Gauge */
+.gauge {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-canvas {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+}
+
+.gauge-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.speed-value {
+  font-size: 72px;
+  font-weight: 900;
+  color: #FF4D2D;
+  line-height: 1;
+}
+
+.speed-unit {
+  font-size: 20px;
+  color: #A0A0B5;
+  font-weight: 700;
+}
+
+/* Counter */
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 16px 0;
+}
+
+.counter-label {
+  font-size: 20px;
+  color: #606078;
+  font-weight: 800;
+}
+
+.counter-value {
+  font-size: 112px;
+  color: #F0F0F5;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.combo-text {
+  font-size: 24px;
+  color: #FF4D2D;
+  font-weight: 900;
+}
+
+/* Timer */
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 16px 0;
+}
+
+.rest-label {
+  font-size: 20px;
+  color: #FF9100;
+  font-weight: 800;
+}
+
+.timer-value {
+  font-size: 64px;
+  color: #F0F0F5;
+  font-weight: 900;
+}
+
+.timer-value.danger {
+  color: #FF1744;
+}
+
+.round-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.round-label {
+  font-size: 18px;
+  color: #606078;
+  font-weight: 800;
+}
+
+.round-value {
+  font-size: 32px;
+  color: #F0F0F5;
+  font-weight: 900;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.btn {
+  min-width: 160px;
+  height: 80px;
+  border-radius: 40px;
+  font-size: 28px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+}
+
+.btn-primary {
+  background-color: #FF4D2D;
+  color: #FFFFFF;
+}
+
+.btn-warning {
+  background-color: #FF9100;
+  color: #FFFFFF;
+}
+
+.btn-success {
+  background-color: #00E676;
+  color: #000000;
+}
+
+.btn-danger {
+  background-color: #FF1744;
+  color: #FFFFFF;
+}
+
+/* Settings link */
+.settings-link {
+  font-size: 24px;
+  color: #A0A0B5;
+  font-weight: 700;
+  margin-top: 16px;
+}
+
+/* Sensor status */
+.sensor-status {
+  margin-top: 16px;
+}
+
+.sensor-text {
+  font-size: 20px;
+  color: #606078;
+  font-weight: 700;
+}

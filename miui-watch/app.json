@@ -1,0 +1,12 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/settings/settings"
+  ],
+  "window": {
+    "navigationBarTitleText": "PunchTrack",
+    "navigationBarBackgroundColor": "#0D0D14",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0D0D14"
+  }
+}

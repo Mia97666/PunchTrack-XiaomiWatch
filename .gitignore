@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+.expo/
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.aab_
+build/
+.gradle/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# macOS
+__MACOSX/
+.DS_Store
+._*
+
+# Large files
+*.zip
+
+# Environment
+.env
+.env.local
+.env.production
+.env.development
+
+# Logs
+*.log
+
+# Local configuration
+.workbuddy/
+local.properties
